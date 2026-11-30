@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kocru"]
+shading_mode = 0
+albedo_color = Color(1, 0, 0, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_u3nw1"]
+radius = 1.0
+
+[sub_resource type="Environment" id="Environment_2sby1"]
+background_mode = 1
+background_color = Color(0, 0, 1, 1)
+
+[node name="" type="Node3D" unique_id=1616930717]
+
+[node name="@Camera3D@2" type="Camera3D" parent="." unique_id=1694368737]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
+current = true
+
+[node name="@MeshInstance3D@3" type="MeshInstance3D" parent="." unique_id=516124610]
+material_override = SubResource("StandardMaterial3D_kocru")
+mesh = SubResource("SphereMesh_u3nw1")
+
+[node name="@WorldEnvironment@4" type="WorldEnvironment" parent="." unique_id=588988042]
+environment = SubResource("Environment_2sby1")
