@@ -1,0 +1,12 @@
+{
+	"category": "enhancement",
+	"items": {
+		"ruby_stone": {
+			"name": "Ruby Stone",
+			"short_name": "Ruby",
+			"description": "A red gem that can be set into a weapon to add fire damage.",
+			"applies_to": ["Main Hand", "Off Hand"],
+			"stats": { "fire_damage": 2 }
+		}
+	}
+}

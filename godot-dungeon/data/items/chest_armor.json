@@ -1,0 +1,12 @@
+{
+	"category": "equipment",
+	"items": {
+		"chainmail_hauberk": {
+			"name": "Chainmail Hauberk",
+			"short_name": "Mail",
+			"slot": "Chest",
+			"description": "Interlocking steel rings. Heavy but protective.",
+			"stats": { "armor": 5 }
+		}
+	}
+}

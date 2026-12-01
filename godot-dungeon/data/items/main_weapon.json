@@ -1,0 +1,12 @@
+{
+	"category": "equipment",
+	"items": {
+		"longsword": {
+			"name": "Longsword",
+			"short_name": "Sword",
+			"slot": "Main Hand",
+			"description": "A well-balanced blade with a keen edge.",
+			"stats": { "damage": "1d8" }
+		}
+	}
+}

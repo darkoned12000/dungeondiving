@@ -1,0 +1,19 @@
+{
+	"category": "equipment",
+	"items": {
+		"ring_of_vigor": {
+			"name": "Ring of Vigor",
+			"short_name": "Ring",
+			"slot": "Accessory",
+			"description": "A silver ring that hums faintly with life.",
+			"stats": { "constitution": 1 }
+		},
+		"amulet_of_wisdom": {
+			"name": "Amulet of Wisdom",
+			"short_name": "Amulet",
+			"slot": "Accessory",
+			"description": "A clouded crystal said to sharpen the mind.",
+			"stats": { "wisdom": 1 }
+		}
+	}
+}

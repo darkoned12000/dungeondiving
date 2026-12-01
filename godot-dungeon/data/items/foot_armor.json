@@ -1,0 +1,12 @@
+{
+	"category": "equipment",
+	"items": {
+		"leather_boots": {
+			"name": "Leather Boots",
+			"short_name": "Boots",
+			"slot": "Feet",
+			"description": "Sturdy boots for long marches.",
+			"stats": { "armor": 1 }
+		}
+	}
+}

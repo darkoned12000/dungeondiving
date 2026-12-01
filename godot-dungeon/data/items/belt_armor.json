@@ -1,0 +1,12 @@
+{
+	"category": "equipment",
+	"items": {
+		"leather_belt": {
+			"name": "Leather Belt",
+			"short_name": "Belt",
+			"slot": "Belt",
+			"description": "A plain belt with a sturdy buckle.",
+			"stats": {}
+		}
+	}
+}

@@ -57,6 +57,15 @@ func _init() -> void:
 		equipment[slot] = null
 
 
+# Place an item in the first empty inventory slot. Returns false if the inventory is full.
+func add_to_inventory(item: ItemData) -> bool:
+	var index := inventory.find(null)
+	if index == -1:
+		return false
+	inventory[index] = item
+	return true
+
+
 # Return the six core attributes as a dictionary.
 func get_attributes() -> Dictionary:
 	return {

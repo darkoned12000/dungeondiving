@@ -1,0 +1,12 @@
+{
+	"category": "equipment",
+	"items": {
+		"iron_helm": {
+			"name": "Iron Helm",
+			"short_name": "Helm",
+			"slot": "Head",
+			"description": "A plain iron helm that blocks a few blows to the head.",
+			"stats": { "armor": 2 }
+		}
+	}
+}

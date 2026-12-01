@@ -1,0 +1,12 @@
+{
+	"category": "equipment",
+	"items": {
+		"kite_shield": {
+			"name": "Kite Shield",
+			"short_name": "Shield",
+			"slot": "Off Hand",
+			"description": "A curved shield that covers the arm and side.",
+			"stats": { "armor": 2 }
+		}
+	}
+}

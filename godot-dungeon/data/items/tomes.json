@@ -1,0 +1,13 @@
+{
+	"category": "consumable",
+	"items": {
+		"tome_of_strength": {
+			"name": "Tome of Strength",
+			"short_name": "Tome",
+			"description": "A heavy book of exercises. Permanently increases Strength.",
+			"effects": [
+				{ "type": "increase_stat", "stat": "STR", "amount": 1 }
+			]
+		}
+	}
+}

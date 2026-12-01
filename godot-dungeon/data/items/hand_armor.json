@@ -1,0 +1,12 @@
+{
+	"category": "equipment",
+	"items": {
+		"leather_gloves": {
+			"name": "Leather Gloves",
+			"short_name": "Gloves",
+			"slot": "Hands",
+			"description": "Supple leather gloves with a better grip than bare hands.",
+			"stats": { "armor": 1 }
+		}
+	}
+}

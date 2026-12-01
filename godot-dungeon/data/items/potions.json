@@ -1,0 +1,21 @@
+{
+	"category": "consumable",
+	"items": {
+		"minor_healing_potion": {
+			"name": "Minor Healing Potion",
+			"short_name": "Heal",
+			"description": "A red draught that restores health.",
+			"effects": [
+				{ "type": "restore_hp", "amount": 10 }
+			]
+		},
+		"minor_mana_potion": {
+			"name": "Minor Mana Potion",
+			"short_name": "Mana",
+			"description": "A blue draught that restores magic points.",
+			"effects": [
+				{ "type": "restore_mp", "amount": 10 }
+			]
+		}
+	}
+}

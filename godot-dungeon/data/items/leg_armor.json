@@ -1,0 +1,12 @@
+{
+	"category": "equipment",
+	"items": {
+		"greaves": {
+			"name": "Greaves",
+			"short_name": "Greaves",
+			"slot": "Legs",
+			"description": "Steel shin guards strapped over leather.",
+			"stats": { "armor": 2 }
+		}
+	}
+}

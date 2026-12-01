@@ -23,13 +23,17 @@ var _character_panel: PanelContainer
 var _character_portrait: TextureRect
 var _character_identity: Label
 var _character_resources: Label
-var _character_attributes: Label
+var _character_name: Label
+var _attribute_labels: Dictionary = {}
 
 var _inventory_grid: GridContainer
-var _inventory_buttons: Array[Button] = []
+var _inventory_buttons: Array[ItemSlot] = []
 
-var _equipment_grid: GridContainer
 var _equipment_buttons: Dictionary = {}
+var _item_info_name: Label
+var _item_info_slot: Label
+var _item_info_description: Label
+var _item_info_details: Label
 
 
 @export var portrait_paths: Array[String] = [
@@ -269,87 +273,74 @@ func _build_character_screen(root: Control) -> void:
 	# Main content area.
 	var content := HBoxContainer.new()
 	content.add_theme_constant_override("separation", 20)
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
 	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	main_column.add_child(content)
 
-	# LEFT SIDE: portrait and identity.
+	# LEFT SIDE: name, portrait flanked by equipment slots, and attributes.
 	var left_column := VBoxContainer.new()
-	left_column.custom_minimum_size = Vector2(220, 0)
-	left_column.add_theme_constant_override("separation", 10)
+	left_column.custom_minimum_size = Vector2(420, 0)
+	left_column.add_theme_constant_override("separation", 12)
 	content.add_child(left_column)
+
+	_character_name = Label.new()
+	_character_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_character_name.add_theme_font_size_override("font_size", 18)
+	_character_name.add_theme_color_override("font_color", TEXT_GOLD)
+	left_column.add_child(_character_name)
+
+	var paper_doll := HBoxContainer.new()
+	paper_doll.alignment = BoxContainer.ALIGNMENT_CENTER
+	paper_doll.add_theme_constant_override("separation", 12)
+	left_column.add_child(paper_doll)
+
+	paper_doll.add_child(_make_equipment_column(0))
 
 	_character_portrait = TextureRect.new()
 	_character_portrait.custom_minimum_size = Vector2(180, 180)
 	_character_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_character_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_character_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_character_portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	left_column.add_child(_character_portrait)
+	_character_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	paper_doll.add_child(_character_portrait)
 
-	_character_identity = Label.new()
-	_character_identity.add_theme_font_size_override("font_size", 14)
-	_character_identity.add_theme_color_override("font_color", TEXT_GOLD)
-	_character_identity.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	left_column.add_child(_character_identity)
-
-	_character_resources = Label.new()
-	_character_resources.add_theme_font_size_override("font_size", 13)
-	_character_resources.add_theme_color_override("font_color", MUTED)
-	left_column.add_child(_character_resources)
-
-	# RIGHT SIDE: attributes.
-	var right_column := VBoxContainer.new()
-	right_column.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	right_column.add_theme_constant_override("separation", 8)
-	content.add_child(right_column)
+	paper_doll.add_child(_make_equipment_column(1))
 
 	var attributes_title := Label.new()
 	attributes_title.text = "ATTRIBUTES"
+	attributes_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	attributes_title.add_theme_font_size_override("font_size", 16)
 	attributes_title.add_theme_color_override("font_color", TEXT_GOLD)
-	right_column.add_child(attributes_title)
+	left_column.add_child(attributes_title)
 
-	_character_attributes = Label.new()
-	_character_attributes.add_theme_font_size_override("font_size", 15)
-	_character_attributes.add_theme_color_override("font_color", MUTED)
-	_character_attributes.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right_column.add_child(_character_attributes)
+	var attributes_grid := GridContainer.new()
+	attributes_grid.columns = 3
+	attributes_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	attributes_grid.add_theme_constant_override("h_separation", 28)
+	attributes_grid.add_theme_constant_override("v_separation", 6)
+	left_column.add_child(attributes_grid)
 
-	content.add_child(_make_gap())
+	for attribute in ["STR", "DEX", "CON", "WIS", "INT", "CHA"]:
+		var attribute_label := Label.new()
+		attribute_label.add_theme_font_size_override("font_size", 15)
+		attribute_label.add_theme_color_override("font_color", MUTED)
+		attributes_grid.add_child(attribute_label)
+		_attribute_labels[attribute] = attribute_label
 
-	# EQUIPMENT COLUMN.
-	var equipment_column := VBoxContainer.new()
-	equipment_column.custom_minimum_size = Vector2(260, 0)
-	equipment_column.add_theme_constant_override("separation", 8)
-	content.add_child(equipment_column)
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left_column.add_child(spacer)
 
-	# EQUIPMENT SECTION.
-	var equipment_title := Label.new()
-	equipment_title.text = "EQUIPMENT"
-	equipment_title.add_theme_font_size_override("font_size", 16)
-	equipment_title.add_theme_color_override("font_color", TEXT_GOLD)
-	equipment_column.add_child(equipment_title)
-
-	_equipment_grid = GridContainer.new()
-	_equipment_grid.columns = 2
-	_equipment_grid.add_theme_constant_override("h_separation", 8)
-	_equipment_grid.add_theme_constant_override("v_separation", 8)
-	equipment_column.add_child(_equipment_grid)
-
-	for slot in CharacterData.EQUIPMENT_SLOTS:
-		var slot_button := Button.new()
-		slot_button.text = slot + "\n—"
-		slot_button.custom_minimum_size = Vector2(125, 48)
-		slot_button.add_theme_font_size_override("font_size", 12)
-		_equipment_grid.add_child(slot_button)
-		_equipment_buttons[slot] = slot_button
-
-	content.add_child(_make_gap())
+	# Level up needs a stat point system, so it stays disabled for now.
+	var level_up_button := Button.new()
+	level_up_button.text = "LEVEL UP"
+	level_up_button.disabled = true
+	level_up_button.custom_minimum_size = Vector2(0, 40)
+	left_column.add_child(level_up_button)
 
 	# INVENTORY SECTION.
 	var inventory_column := VBoxContainer.new()
 	inventory_column.custom_minimum_size = Vector2(300, 0)
-	inventory_column.size_flags_horizontal = Control.SIZE_SHRINK_END
 	inventory_column.add_theme_constant_override("separation", 8)
 	content.add_child(inventory_column)
 
@@ -368,12 +359,70 @@ func _build_character_screen(root: Control) -> void:
 	_inventory_buttons.clear()
 
 	for i in range(CharacterData.INVENTORY_SIZE):
-		var slot_button := Button.new()
+		var slot_button := ItemSlot.new("inventory", i)
 		slot_button.text = "—"
 		slot_button.custom_minimum_size = Vector2(52, 52)
-		slot_button.add_theme_font_size_override("font_size", 12)
+		slot_button.add_theme_font_size_override("font_size", 10)
+		slot_button.item_dropped.connect(_on_item_dropped)
+		slot_button.pressed.connect(_on_item_slot_pressed.bind(slot_button))
 		_inventory_grid.add_child(slot_button)
 		_inventory_buttons.append(slot_button)
+
+	# Item details for the clicked inventory or equipment slot.
+	var info_panel := _make_panel()
+	info_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	inventory_column.add_child(info_panel)
+
+	var info_box := VBoxContainer.new()
+	info_box.add_theme_constant_override("separation", 6)
+	info_panel.add_child(info_box)
+
+	_item_info_name = Label.new()
+	_item_info_name.add_theme_font_size_override("font_size", 14)
+	_item_info_name.add_theme_color_override("font_color", TEXT_GOLD)
+	info_box.add_child(_item_info_name)
+
+	_item_info_slot = Label.new()
+	_item_info_slot.add_theme_font_size_override("font_size", 12)
+	_item_info_slot.add_theme_color_override("font_color", MUTED)
+	info_box.add_child(_item_info_slot)
+
+	_item_info_description = Label.new()
+	_item_info_description.add_theme_font_size_override("font_size", 13)
+	_item_info_description.add_theme_color_override("font_color", MUTED)
+	_item_info_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info_box.add_child(_item_info_description)
+
+	_item_info_details = Label.new()
+	_item_info_details.add_theme_font_size_override("font_size", 13)
+	_item_info_details.add_theme_color_override("font_color", TEXT_GOLD)
+	_item_info_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info_box.add_child(_item_info_details)
+
+	_show_item_info(null)
+
+	# RIGHT SIDE: character information.
+	var info_column := VBoxContainer.new()
+	info_column.custom_minimum_size = Vector2(260, 0)
+	info_column.add_theme_constant_override("separation", 8)
+	content.add_child(info_column)
+
+	var info_title := Label.new()
+	info_title.text = "INFORMATION"
+	info_title.add_theme_font_size_override("font_size", 16)
+	info_title.add_theme_color_override("font_color", TEXT_GOLD)
+	info_column.add_child(info_title)
+
+	_character_identity = Label.new()
+	_character_identity.add_theme_font_size_override("font_size", 14)
+	_character_identity.add_theme_color_override("font_color", TEXT_GOLD)
+	_character_identity.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info_column.add_child(_character_identity)
+
+	_character_resources = Label.new()
+	_character_resources.add_theme_font_size_override("font_size", 13)
+	_character_resources.add_theme_color_override("font_color", MUTED)
+	info_column.add_child(_character_resources)
 
 	# Bottom hint.
 	var hint := Label.new()
@@ -397,11 +446,12 @@ func _refresh_character_screen() -> void:
 		if ResourceLoader.exists(character.portrait_path):
 			_character_portrait.texture = load(character.portrait_path) as Texture2D
 
+	_character_name.text = character.character_name
+
 	# Identity.
 	_character_identity.text = (
-		"%s\n\nAge: %d\nRace: %s\nBase Class: %s\nCurrent Class: %s\nLevel: %d"
+		"Age: %d\nRace: %s\nBase Class: %s\nCurrent Class: %s\nLevel: %d"
 		% [
-			character.character_name,
 			character.age,
 			character.race,
 			character.base_class,
@@ -422,17 +472,43 @@ func _refresh_character_screen() -> void:
 		]
 	)
 
-	# Core attributes.
 	var attributes := character.get_attributes()
-	var attribute_text := ""
 
 	for attribute in ["STR", "DEX", "CON", "WIS", "INT", "CHA"]:
-		attribute_text += "%s     %d\n" % [
-			attribute,
-			attributes[attribute]
-		]
+		_attribute_labels[attribute].text = "%s  %d" % [attribute, attributes[attribute]]
 
-	_character_attributes.text = attribute_text
+	for i in range(_inventory_buttons.size()):
+		var item: ItemData = character.inventory[i]
+		var slot_button := _inventory_buttons[i]
+		slot_button.item = item
+		slot_button.text = item.short_name if item else "—"
+		slot_button.tooltip_text = item.item_name if item else ""
+
+	for slot in _equipment_buttons:
+		var item: ItemData = character.equipment[slot]
+		var slot_button: ItemSlot = _equipment_buttons[slot]
+		slot_button.item = item
+		slot_button.text = slot + "\n" + (item.short_name if item else "—")
+		slot_button.tooltip_text = item.item_name if item else ""
+
+
+func _make_equipment_column(start_index: int) -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 8)
+
+	for i in range(start_index, CharacterData.EQUIPMENT_SLOTS.size(), 2):
+		var slot: String = CharacterData.EQUIPMENT_SLOTS[i]
+		var slot_button := ItemSlot.new("equipment", slot)
+		slot_button.text = slot + "\n—"
+		slot_button.custom_minimum_size = Vector2(100, 56)
+		slot_button.add_theme_font_size_override("font_size", 12)
+		slot_button.item_dropped.connect(_on_item_dropped)
+		slot_button.pressed.connect(_on_item_slot_pressed.bind(slot_button))
+		column.add_child(slot_button)
+		_equipment_buttons[slot] = slot_button
+
+	return column
 
 
 func _make_panel() -> PanelContainer:
@@ -448,13 +524,6 @@ func _make_panel() -> PanelContainer:
 	style.content_margin_bottom = 8
 	panel.add_theme_stylebox_override("panel", style)
 	return panel
-
-
-func _make_gap() -> Control:
-	var gap := Control.new()
-	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return gap
 
 
 func _make_section_label(caption: String) -> Label:
@@ -630,9 +699,83 @@ func _create_initial_party() -> void:
 
 	party_members = [mage, warrior, rogue, cleric]
 
+	for item_id in ["iron_helm", "chainmail_hauberk", "leather_gloves", "greaves", "leather_boots", "longsword", "kite_shield", "leather_belt", "ring_of_vigor", "amulet_of_wisdom"]:
+		warrior.add_to_inventory(ItemDatabase.get_item(item_id))
+
 	# Display each character in the party HUD.
 	for character in party_members:
 		_add_party_member(character)
+
+
+func _on_item_slot_pressed(slot: ItemSlot) -> void:
+	_show_item_info(slot.item)
+
+
+func _show_item_info(item: ItemData) -> void:
+	if item == null:
+		_item_info_name.text = "Empty slot"
+		_item_info_slot.text = ""
+		_item_info_description.text = "Click an item to see its details."
+		_item_info_details.text = ""
+		return
+
+	_item_info_name.text = item.item_name
+	_item_info_slot.text = "Slot: " + item.slot if item.slot != "" else ""
+	_item_info_description.text = item.description
+	_item_info_details.text = _format_item_details(item)
+
+
+func _format_item_details(item: ItemData) -> String:
+	var lines: Array[String] = []
+
+	for stat in item.stats:
+		var value = item.stats[stat]
+		var value_text := _format_number(value)
+		if value is float or value is int:
+			value_text = "+" + value_text
+		lines.append("%s: %s" % [stat.capitalize(), value_text])
+
+	for effect in item.effects:
+		lines.append(_format_effect(effect))
+
+	return "\n".join(lines)
+
+
+func _format_effect(effect: Dictionary) -> String:
+	match effect.get("type", ""):
+		"restore_hp":
+			return "Restores %s HP" % _format_number(effect.get("amount", 0))
+		"restore_mp":
+			return "Restores %s MP" % _format_number(effect.get("amount", 0))
+		"learn_spell":
+			return "Teaches %s" % str(effect.get("spell", ""))
+		"increase_stat":
+			return "Increases %s by %s" % [effect.get("stat", ""), _format_number(effect.get("amount", 0))]
+	return str(effect.get("type", "effect"))
+
+
+func _format_number(value: Variant) -> String:
+	if value is float and value == floorf(value):
+		return str(int(value))
+	return str(value)
+
+
+func _on_item_dropped(from_slot: ItemSlot, to_slot: ItemSlot) -> void:
+	if selected_character == null:
+		return
+
+	var from_item := from_slot.item
+	var to_item := to_slot.item
+	_set_slot_item(from_slot, to_item)
+	_set_slot_item(to_slot, from_item)
+	_refresh_character_screen()
+
+
+func _set_slot_item(slot: ItemSlot, item: ItemData) -> void:
+	if slot.kind == "inventory":
+		selected_character.inventory[slot.key] = item
+	else:
+		selected_character.equipment[slot.key] = item
 
 
 func _add_party_member(character: CharacterData) -> void:

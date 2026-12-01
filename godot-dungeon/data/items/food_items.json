@@ -1,0 +1,13 @@
+{
+	"category": "consumable",
+	"items": {
+		"trail_ration": {
+			"name": "Trail Ration",
+			"short_name": "Ration",
+			"description": "Dried meat and hard bread. Restores a little health.",
+			"effects": [
+				{ "type": "restore_hp", "amount": 5 }
+			]
+		}
+	}
+}

@@ -1,0 +1,13 @@
+{
+	"category": "consumable",
+	"items": {
+		"scroll_of_fire_bolt": {
+			"name": "Scroll of Fire Bolt",
+			"short_name": "Scroll",
+			"description": "Teaches the Fire Bolt spell to a character who can cast it.",
+			"effects": [
+				{ "type": "learn_spell", "spell": "fire_bolt" }
+			]
+		}
+	}
+}

@@ -13,6 +13,13 @@ Open this folder in Godot 4.7+ and press Play, or from the CLI:
 godot --path /home/rhague/Documents/Code_Projects/DungeonDiving/godot-dungeon
 ```
 
+## Updates
+
+When you make new classes or add things to the game you will want to run this:
+ ```sh
+ godot --headless --path . --import
+ ```
+
 ## Controls
 
 - W / Up arrow — move forward
