@@ -20,6 +20,7 @@ var map: Array[String] = [
 ]
 
 var player_grid := Vector2i(1, 1)
+var monster_grid := Vector2i(-1, -1)
 var facing := 1 # 0=N(-Z) 1=E(+X) 2=S(+Z) 3=W(-X)
 var yaw_steps := 0 # unbounded turn counter so the tween never takes the "long way round"
 var busy := false
@@ -207,13 +208,57 @@ func _build_dungeon() -> void:
 	add_child(ceil_mi)
 
 func _spawn_monster(g: Vector2i) -> void:
+	monster_grid = g
+
 	var m := MeshInstance3D.new()
 	var quad := QuadMesh.new()
 	quad.size = Vector2(TILE * 0.8, WALL_HEIGHT * 0.8)
 	m.mesh = quad
 	m.position = Vector3(g.x * TILE, quad.size.y / 2.0, g.y * TILE)
+
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.85, 0.25, 0.25)
+	mat.albedo_texture = _make_goblin_texture()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.material_override = mat
 	add_child(m)
+
+
+func _make_goblin_texture() -> ImageTexture:
+	# Small transparent pixel-art sprite, enlarged with nearest-neighbour filtering.
+	var pixels := [
+		"................",
+		".....GGGGGG.....",
+		"...GGGGGGGGGG...",
+		"..GSGGGGGGSGG...",
+		".GGGGGGGGGGGGG..",
+		".GGSGGGGGGSGGG..",
+		"..GGGGGGGGGGG...",
+		"...GGKKKKGG.....",
+		"..KKKKKKKKKK....",
+		".KKKYYYYYYKKK...",
+		".KKYYYYYYYYKK...",
+		"..KYYYYYYYYK....",
+		"...KYYRRYYK.....",
+		"...KKKKKKKK.....",
+		"..KK......KK....",
+		"................"
+	]
+	var palette := {
+		"G": Color(0.30, 0.78, 0.20, 1.0),
+		"S": Color(0.08, 0.34, 0.10, 1.0),
+		"K": Color(0.25, 0.14, 0.09, 1.0),
+		"Y": Color(0.88, 0.68, 0.36, 1.0),
+		"R": Color(0.72, 0.12, 0.12, 1.0)
+	}
+	var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0.0, 0.0, 0.0, 0.0))
+	for y in range(pixels.size()):
+		for x in range(pixels[y].length()):
+			var symbol: String = pixels[y][x]
+			if palette.has(symbol):
+				img.set_pixel(x, y, palette[symbol])
+	return ImageTexture.create_from_image(img)

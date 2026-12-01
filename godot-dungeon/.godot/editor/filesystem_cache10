@@ -1,0 +1,17 @@
+78098b89c88a74ebe8c20117b8754620
+::res://::1796078123
+gen_scene.gd::GDScript::5845085729561587426::1796071092::0::1::::<>SceneTree<><>0<>0<><>::
+README.md::TextFile::-1::1796064586::0::1::::<><><>0<>0<><>::
+::res://portraits/::1796078123
+cleric.png::CompressedTexture2D::4006919174772040642::1796076874::1796078123::1::::<><><>0<>0<>9121d305a0e222b08cccbec0cab22a57<>res://.godot/imported/cleric.png-a8a2dd58beaed399005847046bcef417.ctex::
+mage.png::CompressedTexture2D::2982995720578014698::1796076874::1796078123::1::::<><><>0<>0<>c563082bba713e9b7c517050620e1585<>res://.godot/imported/mage.png-ac769aadd5acd03d740d3eb1b6b56030.ctex::
+rogue.png::CompressedTexture2D::3254008235839063878::1796076874::1796078123::1::::<><><>0<>0<>21f1c66194bfcc9308715618e1b97d9c<>res://.godot/imported/rogue.png-8e6ff957ab7aa401f5ac05d7fff0229a.ctex::
+warrior.png::CompressedTexture2D::3979055890923693209::1796076874::1796078123::1::::<><><>0<>0<>d351db46aec9c401e8fe7baa749bfcd0<>res://.godot/imported/warrior.png-ff9b5108e9ca5217ed81c0fbe857c1f1.ctex::
+::res://scenes/::1796071094
+GenTest.tscn::PackedScene::-1::1796071094::0::1::::<><><>0<>0<><>::
+Main.tscn::PackedScene::-1::1796064481::0::1::::<><><>0<>0<><>::res://scripts/Main.gd
+::res://scripts/::1796100629
+CharacterData.gd::GDScript::7389328448092078319::1796100276::0::1::::CharacterData<>RefCounted<><>0<>0<><>::
+HUD.gd::GDScript::4896526716587061546::1796101091::0::1::::<>CanvasLayer<><>0<>0<><>::
+Main.gd::GDScript::8992132578686836444::1796077087::0::1::::<>Node3D<><>0<>0<><>::
+Minimap.gd::GDScript::4424714704854957149::1796077209::0::1::::<>Control<><>0<>0<><>::

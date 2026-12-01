@@ -55,5 +55,44 @@ func _draw() -> void:
 		3: f = Vector2(-1, 0)
 	draw_line(pc, pc + f * (ts * 0.85), Color(0.95, 1.0, 0.45), 2.0 if enlarged else 1.6)
 
-	# Example red marker
-	draw_circle(origin + Vector2(5.5, 3.5) * ts, ts * 0.32, Color(0.95, 0.2, 0.2))
+	# Goblin marker (drawn as chunky pixels so it stays crisp at every map size).
+	_draw_goblin_marker(main.monster_grid, origin, ts)
+
+
+func _draw_goblin_marker(grid_pos: Vector2i, origin: Vector2, ts: float) -> void:
+	if grid_pos.x < 0 or grid_pos.y < 0:
+		return
+
+	var pixels := [
+		"....GGGG....",
+		"...GGGGGG...",
+		"..GSGGGSGG..",
+		".GGGGGGGGGG.",
+		".GGSGGSGGGG.",
+		"..GGGGGGGG..",
+		"...KKKKKK...",
+		"..KKYYYYKK..",
+		"..KYYYYYYK..",
+		"...KYYYYK...",
+		"...KKRRKK...",
+		"....KKKK...."
+	]
+	var palette := {
+		"G": Color(0.30, 0.78, 0.20),
+		"S": Color(0.08, 0.34, 0.10),
+		"K": Color(0.28, 0.16, 0.10),
+		"Y": Color(0.88, 0.68, 0.36),
+		"R": Color(0.72, 0.12, 0.12)
+	}
+	var pixel_size := ts * 0.88 / 12.0
+	var sprite_size := pixel_size * 12.0
+	var top_left := origin + Vector2(grid_pos.x + 0.5, grid_pos.y + 0.5) * ts - Vector2(sprite_size, sprite_size) * 0.5
+
+	for y in range(pixels.size()):
+		for x in range(pixels[y].length()):
+			var symbol: String = pixels[y][x]
+			if palette.has(symbol):
+				draw_rect(
+					Rect2(top_left + Vector2(x, y) * pixel_size, Vector2(pixel_size, pixel_size)),
+					palette[symbol]
+				)
